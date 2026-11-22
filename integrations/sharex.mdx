@@ -1,0 +1,50 @@
+---
+title: "Upload ShareX screenshots to FiveMesh CDN"
+sidebarTitle: "ShareX"
+description: "Import a ShareX custom uploader for FiveMesh CDN and copy a public URL after each upload."
+icon: "plug"
+---
+
+Use the [ShareX custom uploader](https://getsharex.com/docs/custom-uploader) to store screenshots in FiveMesh CDN and copy their public URLs to your clipboard.
+
+## Prerequisites
+
+- Install ShareX on Windows and [set up FiveMesh CDN](/cdn/setup).
+- In **Developers** → **API Keys**, create a [Developer API Key](/account/api-keys) with `cdn:write` and allow the `sharex` CDN path prefix.
+
+## Import the uploader
+
+1. Copy the JSON below with its placeholder intact.
+2. In ShareX, open **Destinations** → **Custom uploader settings** and choose **Import** → **From clipboard**.
+3. Select **FiveMesh CDN**. Under **Headers**, replace `YOUR_FIVEMESH_API_KEY` in the `Authorization` value and keep the `Bearer` prefix.
+4. Set **Destinations** → **Image uploader** to **Custom image uploader**. In the custom uploader settings, select **FiveMesh CDN** as the image uploader.
+
+```json
+{
+  "Version": "17.0.0",
+  "Name": "FiveMesh CDN",
+  "DestinationType": "ImageUploader",
+  "RequestMethod": "POST",
+  "RequestURL": "https://api.fivemesh.io/v1/objects",
+  "Headers": {
+    "Authorization": "Bearer YOUR_FIVEMESH_API_KEY"
+  },
+  "Body": "MultipartFormData",
+  "Arguments": {
+    "path": "sharex"
+  },
+  "FileFormName": "file",
+  "URL": "{json:object.publicUrl}",
+  "ErrorMessage": "{json:error.message}"
+}
+```
+
+ShareX stores the API key in the uploader settings. Keep any export that contains the key private.
+
+## Verify uploads
+
+1. Enable **Upload image to host** under **After capture tasks** and **Copy URL to clipboard** under **After upload tasks**.
+2. Capture a test screenshot and open the copied URL in your browser.
+3. Confirm that the file appears under `sharex` in the [CDN object browser](/cdn/object-browser).
+
+If ShareX reports **401**, check the key and the `Bearer` prefix. For **403**, check `cdn:write` and the allowed path. If the image uploads but no URL is copied, check the **URL** field and the after-upload task.

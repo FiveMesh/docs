@@ -1,72 +1,50 @@
 ---
 title: "Quasar Phone (qs-smartphone) uploads with FiveMesh CDN"
 sidebarTitle: "Quasar Phone"
-description: "Configure Quasar Phone (qs-smartphone) 3.1.45+ to upload camera, video and voice recordings through FiveMesh CDN."
+description: "Configure Quasar Smartphone v3.1.45 or later to store photos, videos and voice notes on FiveMesh CDN."
 keywords: ["qs-smartphone", "Quasar Smartphone uploads", "Quasar Phone CDN", "FiveM phone media"]
 icon: "plug"
 ---
 
-Starting with **Quasar Phone v3.1.45**, Quasar Phone (also known as `qs-smartphone` or Quasar Smartphone) includes a built-in support for FiveMesh CDN, allowing server owners to upload camera images, videos, and voice recordings directly through FiveMesh.
-
-Configure your FiveMesh API key in the phone's server-side `_G.fivemesh` block to use FiveMesh CDN for camera images, video recordings and voice recordings.
+Quasar Smartphone (`qs-smartphone`) includes a built-in FiveMesh provider for photos, videos and voice notes starting in **v3.1.45**. The setup below follows Quasar's [media upload instructions](https://www.quasar-store.com/docs/smartphone/installation#media-uploads).
 
 ## Prerequisites
 
-- Complete [FiveMesh CDN setup](/cdn/setup) for the active workspace.
-- Install **Quasar Phone v3.1.45 or later**. Earlier versions do not include the native FiveMesh integration.
-- Have access to the phone's server files and either a Server API Key or a Developer API Key with `cdn:write` permission.
+- Complete [FiveMesh CDN setup](/cdn/setup) in the workspace that will store the media.
+- Install **Quasar Smartphone v3.1.45 or later**.
+- Have access to the phone's server files and an [API key](/account/api-keys) with `cdn:write`.
 
 ## Configure FiveMesh
 
 <Steps>
   <Step title="Create an API key">
-    Quasar Phone supports both key types. In the [FiveMesh dashboard](https://app.fivemesh.io), choose either:
+    In the [FiveMesh dashboard](https://app.fivemesh.io), open **Developers** → **API Keys** and create a Developer API Key with `cdn:write`. If you restrict the key to specific paths, allow `phone` or the base folder you configured in Quasar.
 
-    - **Server API Key** (`fm_server_...`): Open **Servers**, select your registered server, then click **Generate API key** under **Server API Key**. CDN write access is included.
-    - **Developer API Key** (`fm_live_...`): Open **Developers** → **API Keys** ([`/developers/api-keys`](https://app.fivemesh.io/developers/api-keys)). Create a key named `Quasar Phone` with `cdn:write` permission. Use this option when you need restricted CDN path access.
-
-    Copy the secret. Either key can be used as the `token` in the next step. See [API keys](/account/api-keys) for the full workflow.
-
-    If you restrict a Developer API Key to CDN path prefixes, confirm that they match the upload paths used by your installed phone version. A Server API Key's server binding does not restrict CDN paths.
-
+    You can also use the **Server API Key** for your registered server. It includes CDN write access to the workspace.
   </Step>
-
-  <Step title="Set the server-side token">
-    Make sure your Quasar Phone resource is running **v3.1.45 or later**.
-
-    Open the phone's `server/webhook.lua` file. Quasar's [installation guide](https://www.quasar-store.com/docs/smartphone/installation#fivemanage-api-setup) uses the resource path `qs-smartphone/server/webhook.lua`; use your installed resource folder name.
-
-    Find the existing `_G.fivemesh` block and replace its `token` value with your FiveMesh API key:
+  <Step title="Set the server-side API key">
+    Open `qs-smartphone/server/webhooks.lua`. Replace the `apiKey` value in the existing `_G.fivemesh` table. Keep the other settings in place.
 
     ```lua
     _G.fivemesh = {
-        token = 'YOUR_FIVEMESH_API_KEY'
+        apiKey = 'YOUR_FIVEMESH_API_KEY',
+        -- Keep the remaining settings from your existing table.
     }
     ```
 
-    Preserve any other settings in the existing block. If `_G.fivemesh` is missing, verify that your installed Quasar Phone version is **3.1.45 or newer**.
-
-    Keep the API key in server-side configuration. Do not place it in client Lua or the phone's web files.
-
+    Quasar's example uses `phone` as the base path, with `images`, `videos` and `audios` as subfolders. Match any key restrictions to your actual paths. Keep the key in this server-side file.
   </Step>
-
   <Step title="Restart the phone">
-    Save the file and restart the phone resource or your server to apply the change.
+    Save the file and run `restart qs-smartphone` in the server console. Quasar uses FiveMesh first when its API key is configured.
   </Step>
 </Steps>
 
 ## Verify uploads
 
-Take a photo, record a short video and create a voice recording in the phone. Check that each upload appears in the FiveMesh [object browser](/cdn/object-browser), then open or play the media in the phone.
+Take a new photo, record a short video and send a voice note in the phone. Check that the files appear in the [CDN object browser](/cdn/object-browser) under the configured path. Open the photo and play both recordings in the phone.
 
 ## Troubleshooting
 
-- **The FiveMesh block is missing:** Check that you're using Quasar Phone **v3.1.45 or later**. Older versions do not support native FiveMesh uploads. If the block is still missing after updating, contact Quasar support.
-- **Uploads fail:** Check that the token is a FiveMesh API key with `cdn:write`, CDN provisioning has completed, and any key path restrictions allow the phone's upload paths. Check the server console for upload errors.
-- **Uploads still use another provider:** Confirm that you edited `_G.fivemesh` in the running resource. Check your version's upload provider settings with Quasar.
-
-## Related pages
-
-- [Set up FiveMesh CDN](/cdn/setup)
-- [API keys](/account/api-keys)
-- [CDN object browser](/cdn/object-browser)
+- **The file or FiveMesh block is missing.** Confirm your server is running v3.1.45 or later, then check the media setup instructions for your installed release.
+- **Uploads fail.** Check the server console for an error. Verify that the key belongs to the correct workspace, includes `cdn:write` and allows the paths in the phone's configuration.
+- **An existing gallery item still uses another host.** The provider setting applies to new uploads. Take a new photo to verify the switch.

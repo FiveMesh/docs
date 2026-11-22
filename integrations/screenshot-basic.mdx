@@ -1,0 +1,76 @@
+---
+title: "Upload screenshot-basic captures to FiveMesh CDN"
+sidebarTitle: "screenshot-basic"
+description: "Upload FiveM screenshots through the FiveMesh SDK or use a scoped URL with requestScreenshotUpload."
+icon: "plug"
+---
+
+The [FiveMesh SDK screenshot helpers](/sdk/screenshots) already use [CitizenFX's screenshot-basic resource](https://github.com/citizenfx/screenshot-basic) to capture in-game screenshots and upload them through the server.
+
+## Prerequisites
+
+- [Set up FiveMesh CDN](/cdn/setup) and [install the FiveMesh SDK](/sdk/installation) with an API key that has `cdn:write`.
+- If your key has path restrictions, allow the `screenshots` prefix used below.
+
+## Capture and upload through the SDK
+
+In `server.cfg`, start `screenshot-basic` before the SDK. Start any resource that calls the SDK after both.
+
+```cfg
+ensure screenshot-basic
+ensure fivemesh-sdk
+```
+
+Use [`takeServerImage`](/sdk/screenshots#capture-from-the-server) to capture a specific player from server Lua, or [`takeImage`](/sdk/screenshots#capture-from-the-client) to capture the local player from client Lua. Both exports upload through the SDK server resource and return `object.publicUrl` on success. See the [SDK screenshot reference](/sdk/screenshots) for complete examples and options.
+
+## Use a scoped URL with an existing upload flow
+
+If your script already calls `requestScreenshotUpload`, pass it a [scoped upload URL](/sdk/presigned-uploads). The short overload takes a URL, a multipart field name and a callback.
+
+In your server script, call this function from a workflow that already authorizes the capture. Pass the server ID of the client that should take the screenshot.
+
+```lua
+local function requestScreenshotUpload(playerId)
+    local upload = exports["fivemesh-sdk"]:createPresignedUrl({
+        path = "screenshots",
+        maxFiles = 1,
+        expiresIn = 60,
+        allowedMimeTypes = { "image/jpeg" },
+        randomizeName = true
+    })
+
+    if not upload.success then
+        print(("Could not create screenshot upload URL: %s"):format(upload.error.message))
+        return
+    end
+
+    TriggerClientEvent("my-resource:uploadScreenshot", playerId, upload.uploadUrl)
+end
+```
+
+In your client script, use the same event name. CitizenFX's short overload produces a JPEG. The client receives the upload URL and sends the file under `file`.
+
+```lua
+RegisterNetEvent("my-resource:uploadScreenshot", function(uploadUrl)
+    if source ~= 65535 then return end
+
+    exports["screenshot-basic"]:requestScreenshotUpload(uploadUrl, "file", function(body)
+        local ok, response = pcall(json.decode, body)
+
+        if not ok or type(response) ~= "table" or not response.success or not response.object then
+            print("Screenshot upload failed.")
+            return
+        end
+
+        print(response.object.publicUrl)
+    end)
+end)
+```
+
+Keep the API key on the server. Issue a fresh upload URL for each capture and send it only to the client taking the screenshot.
+
+## Verify uploads
+
+Trigger one capture and check for the screenshot under `screenshots` in the [CDN object browser](/cdn/object-browser). Open the public URL from the result.
+
+If the upload URL has expired or already accepted a file, request a fresh URL. If you change the screenshot encoding, also update the MIME allow-list to match.
