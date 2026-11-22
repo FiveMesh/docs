@@ -48,7 +48,10 @@
             "pages": [
               "integrations/lb-scripts",
               "integrations/qs-phone",
-              "integrations/sd-phone"
+              "integrations/sd-phone",
+              "integrations/screenshot-basic",
+              "integrations/screencapture",
+              "integrations/sharex"
             ]
           },
           {
