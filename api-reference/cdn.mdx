@@ -24,7 +24,7 @@ All authenticated CDN routes require an API key with the matching `cdn` permissi
 Authorization: Bearer YOUR_FIVEMESH_API_KEY
 ```
 
-Every response includes `success` and `requestId`. The same request ID is returned as the `X-Request-Id` header.
+Standard responses include `success` and `requestId`. Requests with `responseFormat=url` on `POST /objects` receive a top-level `url` on success. All responses include the `X-Request-Id` header.
 
 ## Permissions
 
