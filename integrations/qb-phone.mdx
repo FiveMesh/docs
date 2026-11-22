@@ -1,0 +1,53 @@
+---
+title: "Upload qb-phone camera photos to FiveMesh CDN"
+sidebarTitle: "qb-phone"
+description: "Connect the qb-phone camera and gallery to FiveMesh CDN using the FiveMesh SDK screenshot export."
+icon: "plug"
+---
+
+Use the [FiveMesh SDK screenshot export](/sdk/screenshots) to store qb-phone camera photos on FiveMesh CDN. The gallery receives the public URL through its existing server callback.
+
+This example follows the upstream [qb-phone revision `333e813`](https://github.com/qbcore-fivem/qb-phone/commit/333e8132359b1c50c31c2bc6db8e8a64db6c93f6). If you run a fork, check that it uses the same camera callback and reads a JSON `url` field before applying the example.
+
+## Prerequisites
+
+- [Set up FiveMesh CDN](/cdn/setup) and [install the FiveMesh SDK](/sdk/installation) with an API key that has `cdn:write`.
+- Start `screenshot-basic` before `fivemesh-sdk`. Start `qb-phone` after both resources and `qb-core`.
+- If your API key has path restrictions, allow the `qb-phone` prefix.
+
+## Connect the camera
+
+1. In `qb-phone/config.lua`, set `Config.Fivemerr = true`. This upstream setting makes the camera use the server-side callback.
+2. In `qb-phone/server.lua`, find the existing `qb-phone:server:UploadToFivemerr` callback. Replace the entire callback registration with the example below. Keep its name so the camera can still call it.
+3. Save your changes and run `restart qb-phone` in the FiveM server console.
+
+```lua
+local photoSequence = 0
+
+QBCore.Functions.CreateCallback('qb-phone:server:UploadToFivemerr', function(source, cb)
+    photoSequence = photoSequence + 1
+    local filename = ("%d-%d-%d-%d.png"):format(os.time(), source, GetGameTimer(), photoSequence)
+    local result = exports["fivemesh-sdk"]:takeServerImage(source, nil, {
+        encoding = "png",
+        filename = filename,
+        path = "qb-phone"
+    })
+
+    if not result.success then
+        print(("FiveMesh gallery upload failed: %s"):format(result.error.message))
+        return cb(nil)
+    end
+
+    cb(json.encode({ url = result.object.publicUrl }))
+end)
+```
+
+The callback uses the API key from the SDK's server configuration.
+
+## Verify uploads
+
+1. Take a new photo in qb-phone and open it in the gallery.
+2. Check for the PNG under `qb-phone` in the [CDN object browser](/cdn/object-browser) and open its public URL.
+3. Take a second photo and confirm both entries still open.
+
+If the gallery stays empty, check the FiveM server console for an SDK error. Confirm the capture and SDK resources started, the configured key has `cdn:write`, and the key allows the destination path and `image/png`.

@@ -8,16 +8,34 @@ Upload one file to FiveMesh CDN from a server-side integration.
 
 Requires `cdn:write`.
 
+The default response is HTTP `201 Created` with the uploaded `object`. Use the query parameters below when your uploader expects a different format. You can combine them.
+
+<ParamField query="successStatus" type="integer" default="201">
+  HTTP status for a successful upload. Use `200` or `201`. Errors keep their standard status and response body.
+</ParamField>
+
+<ParamField query="fileField" type="string" default="file">
+  Name of the multipart part containing the file. The name must be non-empty and at most 128 characters. The names `path`, `filename` and `metadata` are reserved.
+</ParamField>
+
+<ParamField query="responseFormat" type="string" default="envelope">
+  Use `envelope` for the standard response or `url` for a JSON object with only a top-level `url` field. `X-Request-Id` is available in both formats.
+</ParamField>
+
+<ParamField query="path" type="string">
+  Destination folder to use when the multipart body omits `path`. The API key must allow the destination.
+</ParamField>
+
 <ParamField header="Idempotency-Key" type="string">
-  Optional key used to replay the same successful upload response after a retry.
+  Optional key used to replay a successful upload without storing the file again. A retry can request a different success status or response format using the same key and upload data.
 </ParamField>
 
 <ParamField body="file" type="file" required>
-  File to upload.
+  File to upload. If you set `fileField`, use that name for the multipart part.
 </ParamField>
 
 <ParamField body="path" type="string">
-  Optional destination folder.
+  Optional destination folder. This value takes precedence over the `path` query parameter.
 </ParamField>
 
 <ParamField body="filename" type="string">
@@ -51,5 +69,21 @@ curl -X POST "https://api.fivemesh.io/v1/objects" \
     }
   },
   "requestId": "req_..."
+}
+```
+
+## Compatibility example
+
+This request uploads an Ogg recording sent in the `recording` field. It stores the file under `voice-messages` and returns HTTP `200 OK`.
+
+```bash
+curl -X POST "https://api.fivemesh.io/v1/objects?successStatus=200&fileField=recording&responseFormat=url&path=voice-messages" \
+  -H "Authorization: Bearer $FIVEMESH_API_KEY" \
+  -F "recording=@voice.ogg;type=audio/ogg"
+```
+
+```json
+{
+  "url": "https://cdn.fivemesh.io/acme/voice-messages/voice.ogg"
 }
 ```

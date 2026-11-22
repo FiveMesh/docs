@@ -49,6 +49,7 @@
               "integrations/lb-scripts",
               "integrations/qs-phone",
               "integrations/sd-phone",
+              "integrations/qb-phone",
               "integrations/screenshot-basic",
               "integrations/screencapture",
               "integrations/sharex"
