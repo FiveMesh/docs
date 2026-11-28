@@ -14,25 +14,31 @@ Once a server is connected, the Logs service follows the server selected in the 
 - Open a result to inspect its identifiers, metadata and payload.
 - Export the current filter as CSV or JSON when your role allows exports. A single dashboard export includes at most 10,000 events; narrow the filter or split the time range for larger exports.
 
-Growth retains events for 30 days; Pro retains them for 90 days. Explorer can search within the plan's retention. SDK and public API queries have a separate seven-day limit per request.
-
-Retention follows the customer's plan. Events older than the retention window are removed automatically.
+Explorer can search within your plan's retention window. SDK and public API queries can cover up to seven days per request, within your plan's full retention. Start with a short time range and filter by resource, event type or player to narrow a search.
 
 ## Usage and allowances
 
 **Log Events** is the single Logs allowance. It counts accepted events across all of your servers during your subscription billing period.
 
-| Plan | Included Log Events per month |
-| --- | ---: |
-| Starter | Logs is not included |
-| Growth | 5 million |
-| Pro | 25 million |
+| Plan | Included Log Events per month | Searchable retention |
+| --- | ---: | ---: |
+| Starter | 250,000 | 7 days |
+| Growth | 3 million | 30 days |
+| Pro | 10 million | 90 days |
+
+If your existing subscription is moving to a new allowance, **Billing** shows the amount for your current period.
 
 An accepted batch of 500 events counts as 500 Log Events. Rejected batches count as zero. Retrying an accepted batch with the same batch ID and unchanged payload adds no usage. Custom integrations should preserve the batch ID when retrying.
 
 Open **Billing** to see accepted usage, your allowance and a projection for the end of the billing period. Usage refreshes after acceptance; delivery delays can postpone an update. The period follows your subscription renewal dates, rather than a calendar-month reset.
 
 The planned overage rate is **€1 per additional million accepted events**. During the observation period, Logs overage is not charged. The projection shows an estimate at that planned rate, not an amount due. Charging starts only after usage accounting is validated and customers are informed.
+
+## Using Logs during a trial
+
+You can enable a source, use the SDK and in-game Viewer, and search recent events in Explorer or through the API. All trial sources share the plan’s existing Log Events allowance. Ingestion pauses when a batch would exceed that allowance. Trial usage stays with the trial when you convert to a paid subscription.
+
+Ingestion supports bursts of up to 100 events and replenishes capacity at two events per second. Warehouse executions share limits across Explorer and the API, including the in-game Viewer. If you hit a temporary limit, wait for the suggested retry interval before running another search or resending your batch.
 
 ## Analytics
 
@@ -51,7 +57,7 @@ Analytics and payload-size metrics help you monitor ingestion. Payload bytes, ba
 | **Disable Logs for this server** | Stops ingesting events from this server. The configuration stays and can be enabled again. |
 | **Enable Logs for this server** | Resumes ingestion for a disabled server. |
 | **Manage Server API Key** | Opens the selected server's overview to generate, rotate or revoke its key. |
-| **Delete Logs configuration** | Stops ingestion immediately and removes the configuration. Already stored events become unavailable through Logs for that source; stored data follows its normal retention window. |
+| **Delete Logs configuration** | Stops ingestion immediately and removes the configuration. Already stored events from that source become unavailable in Logs. |
 
 <Info>
   Installation steps live in [Set up FiveMesh Logs](/logs/setup). Use **Open installation guide** to return to them whenever you connect another server.

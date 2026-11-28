@@ -4,7 +4,7 @@ description: "Send event batches and query stored server events with separate in
 icon: "scroll-text"
 ---
 
-Enable Logs on an active Growth or Pro customer account and connect the registered server before calling these endpoints.
+Enable Logs on an account with an active subscription or eligible free trial and connect the registered server before calling these endpoints.
 
 | Operation | Endpoint | Permission |
 | --- | --- | --- |
@@ -17,6 +17,8 @@ A Server API Key includes both permissions. Global Developer keys must identify 
 The [FiveM SDK](/sdk/logs) handles batching, retries, identifier enrichment and query pagination. Use the REST endpoints for custom server-side integrations.
 
 ## Usage
+
+Trial ingest and queries share temporary limits across the account. On HTTP `429`, wait for the `Retry-After` interval and retry with the same batch ID and payload when ingesting.
 
 Accepted events count toward **Log Events** across the customer's servers. Rejected batches and unchanged retries of an accepted batch do not add usage. Read [usage and allowances](/logs/operations#usage-and-allowances) for observation-period billing.
 
