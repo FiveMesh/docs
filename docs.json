@@ -92,7 +92,7 @@
           },
           {
             "group": "Reference",
-            "pages": ["reference/v2-upgrade", "reference/troubleshooting"]
+            "pages": ["regional-connectivity", "reference/v2-upgrade", "reference/troubleshooting"]
           }
         ]
       },
