@@ -1,0 +1,87 @@
+---
+title: "Regional Connectivity & Availability"
+sidebarTitle: "Regional connectivity"
+description: "Understand regional risks for FiveMesh services, test access from your players' networks, and troubleshoot CDN, Cache, Voice, Logs, dashboard and API connectivity."
+keywords: ["regional availability", "ISP throttling", "FiveM resource downloads", "PMA-Voice connectivity", "China", "Russia", "Iran", "Turkmenistan", "Myanmar"]
+icon: "globe"
+---
+
+## Overview
+
+Local network filtering, throttling or outages can interrupt a connection between you and FiveMesh. Service availability can vary between internet providers, locations and times of day. A regional notice describes a connectivity risk. The [FiveMesh status page](https://status.fivemesh.io/) reports confirmed FiveMesh infrastructure incidents and maintenance.
+
+Check the connection from the place that makes the request. The server owner opens the dashboard, the FiveM server sends Logs and makes API calls, and players download resources, load media and connect to Voice. Those paths can behave differently even when they reach the same FiveMesh workspace.
+
+## Affected regions
+
+### Mainland China
+
+Independent network measurements document DNS and IP filtering of some external destinations on mainland networks. [OONI measurements](https://ooni.org/post/2023-china-blocks-ooni/) · [Internet Society Pulse](https://pulse.internetsociety.org/en/shutdowns/?country_code=CN)
+
+For FiveMesh, prioritize testing [Cache](#cache) and [Voice](#voice). Players may see slow resource downloads, timeouts when joining, delayed audio or dropped voice connections. Ask a player on the affected provider to join a test server with resources that need downloading and check two-way voice. Keep a copy of the working resource-delivery configuration for a manual rollback.
+
+### Russia
+
+Cloudflare reported in June 2025 that several Russian internet providers throttled access to Cloudflare-protected websites. It observed connections that reset, timed out or transferred only part of an asset. Those measurements apply to the networks observed in the report. [Cloudflare's analysis](https://blog.cloudflare.com/russian-internet-users-are-unable-to-access-the-open-internet/)
+
+Depending on the provider, [App and API](#app-and-api), [CDN](#cdn), [Cache](#cache) and [Logs](#logs) may be affected. A page may render only partly, a media or resource download may stall, or an API request or Logs batch may time out. Compare a representative download and a normal request on the affected connection with the same tests on another available provider.
+
+### Iran
+
+Cloudflare Radar and Internet Society Pulse documented periods of widespread disruption to international internet connectivity in 2026, followed by uneven restoration. [Cloudflare Radar's Q2 report](https://blog.cloudflare.com/q2-2026-internet-disruption-summary/) · [Internet Society Pulse timeline](https://pulse.internetsociety.org/en/shutdowns/blackout-in-iran/)
+
+A disruption can affect [App and API](#app-and-api), [CDN](#cdn), [Cache](#cache), [Voice](#voice) and [Logs](#logs). Requests may time out, resource transfers may stop, voice may disconnect and new log events may be delayed. Compare reachability from the owner, server host and player networks that are relevant to the symptom. Check status and retest when the local connection stabilizes before changing a working server configuration.
+
+### Turkmenistan
+
+Independent reporting documents restrictions on access to foreign websites and services. [Human Rights Watch's 2026 country report](https://www.hrw.org/world-report/2026/country-chapters/turkmenistan) describes the broader limitations.
+
+[App and API](#app-and-api), [CDN](#cdn), [Cache](#cache), [Voice](#voice) and [Logs](#logs) depend on the ability to reach their respective endpoints. Access restrictions may appear as failed connections, incomplete loads or upload timeouts. Test the actual hostnames your deployment uses from the target networks before relying on them.
+
+### Myanmar
+
+Monitoring groups have documented localized internet shutdowns and service blocking. Connectivity can differ across regions and providers. [Freedom House's 2026 report](https://freedomhouse.org/country/myanmar/freedom-net/2026) · [Access Now's 2025 shutdown report](https://www.accessnow.org/internet-shutdowns-2025/)
+
+[App and API](#app-and-api), [CDN](#cdn), [Cache](#cache), [Voice](#voice) and [Logs](#logs) may become intermittently unreachable. Players may see interrupted downloads or voice dropouts, and servers may have gaps in event delivery. Record the affected provider, area and time, then repeat the same test from a second available network to determine the scope.
+
+## Service-specific impact
+
+### CDN
+
+Public images, screenshots and other game assets can load slowly or fail partway through a transfer. Browser or script uploads can time out. Test a representative public object URL from the player's network and, for upload issues, test the upload from the network that normally sends the file. Check [CDN setup](/cdn/setup) and [upload troubleshooting](/reference/troubleshooting#cdn-upload-failed) if the problem occurs across networks.
+
+### Cache
+
+Players fetch FiveM resources through the configured Cache URL. A slow or unreachable path can cause download timeouts and prevent affected players from finishing a server join. Test with a client that needs to download the current resources. Compare player errors in the F8 console with **Cache** > **Analytics** and check for origin errors. [Cache download troubleshooting](/reference/troubleshooting#resource-downloads-fail-through-cache)
+
+### Voice
+
+Voice can experience latency, packet loss, broken audio, disconnects or failure to reach the configured endpoint. Review the instance status and heartbeat in the dashboard, then compare two-way voice from affected and unaffected player networks. Verify PMA-Voice is using the hostname and port shown in the instance's setup block. [PMA-Voice connection troubleshooting](/reference/troubleshooting#pma-voice-does-not-connect-to-the-endpoint)
+
+### Logs
+
+The FiveM server sends event batches to FiveMesh. An interruption on that path can delay ingestion or cause failed requests. An interruption on the owner's path can separately prevent **Explorer** from loading. Check the FiveM server or SDK console for rejected or retrying batches and check the selected server, time range and filters in **Explorer**. [Missing Logs events](/logs/operations#when-events-are-missing)
+
+### App and API
+
+Dashboard pages may only partially load, authentication redirects may stall, and API connections may time out. Compare the same action from another available network. Distinguish a timeout or reset from an HTTP response that points to a credential or permission problem. [API authentication](/api-reference/authentication)
+
+## Troubleshooting and recommendations
+
+1. **Check FiveMesh status.** Look for an incident affecting the service or Voice region at the time of the failure. [FiveMesh status](https://status.fivemesh.io/)
+2. **Isolate the affected path.** Repeat the same operation from the machine that normally performs it. Compare it with the same operation from a second available network. A failure confined to one provider or area points toward a local connectivity issue. If it fails across networks, check the service configuration and ask support to investigate.
+3. **Test before going live.** Use a test server or a maintenance window. Ask a player on the target network to join with new resources and test two-way voice. From the server host, send a test Logs event and confirm it appears. From the owner's network, verify sign-in, a dashboard load and a representative API request if you use the API.
+4. **Save evidence for support.** Include the service, workspace, registered server ID where applicable, location and ISP at the city or provider level, timestamps with time zone, the failing step, and any HTTP status or request ID. For Voice, include the instance and region. Redact credentials, including API tokens and adhesive keys. [Contact FiveMesh support](https://discord.gg/wBJamWETxr)
+
+### Temporarily return to origin downloads
+
+If only the Cache path is failing and the origin is reachable from affected players, restore your original resource delivery configuration during a maintenance window.
+
+1. Save a private copy of your current `server.cfg` and any included configuration files.
+2. Remove the FiveMesh Cache `fileserver_add` and its matching `adhesive_cdnKey` from the active configuration. Restore the earlier resource-delivery configuration if you used one. If FiveM previously served resources directly, leave the FiveMesh Cache block out.
+3. Reload or restart your server using your normal deployment process. Confirm a player who needs the resources can join. If you also want to pause the saved Cache configuration, choose **Disable Cache** in **Cache** > **Settings** after testing direct delivery.
+4. To resume, enable Cache if you paused it, restore the current dashboard-generated block, and reload or restart. Test a new resource download again. [Cache operations](/cache/operations#disable-or-delete-cache)
+
+## How regional notices work
+
+FiveMesh uses Cloudflare's approximate IP-based country detection when you open the dashboard. A VPN or proxy can make the detected country reflect the network's exit point. A notice helps you decide which connections to test before a deployment. Service availability varies by network, and normal sign-in, billing eligibility and service rules apply. See the [FiveMesh Privacy Policy](https://fivemesh.io/privacy) for information on how FiveMesh handles account and operational data.
