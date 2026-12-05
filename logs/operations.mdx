@@ -26,19 +26,17 @@ Explorer can search within your plan's retention window. SDK and public API quer
 | Growth | 3 million | 30 days |
 | Pro | 10 million | 90 days |
 
-If your existing subscription is moving to a new allowance, **Billing** shows the amount for your current period.
-
 An accepted batch of 500 events counts as 500 Log Events. Rejected batches count as zero. Retrying an accepted batch with the same batch ID and unchanged payload adds no usage. Custom integrations should preserve the batch ID when retrying.
 
 Open **Billing** to see accepted usage, your allowance and a projection for the end of the billing period. Usage refreshes after acceptance; delivery delays can postpone an update. The period follows your subscription renewal dates, rather than a calendar-month reset.
 
 The planned overage rate is **€1 per additional million accepted events**. During the observation period, Logs overage is not charged. The projection shows an estimate at that planned rate, not an amount due. Charging starts only after usage accounting is validated and customers are informed.
 
-## Using Logs during a trial
+## Trials and search limits
 
-You can enable a source, use the SDK and in-game Viewer, and search recent events in Explorer or through the API. All trial sources share the plan’s existing Log Events allowance. Ingestion pauses when a batch would exceed that allowance. Trial usage stays with the trial when you convert to a paid subscription.
+The Starter trial includes Logs with the same allowance and retention as a paid Starter subscription. You can enable a source, use the SDK and in-game Viewer, and search events in Explorer or through the API.
 
-Ingestion supports bursts of up to 100 events and replenishes capacity at two events per second. Warehouse executions share limits across Explorer and the API, including the in-game Viewer. If you hit a temporary limit, wait for the suggested retry interval before running another search or resending your batch.
+Each account can run up to 10 searches at a time, shared across Explorer, the API and the in-game Viewer. If you hit this limit, wait for the suggested retry interval before running another search.
 
 ## Analytics
 
