@@ -4,7 +4,7 @@ description: "Search one server's events within a bounded time range and paginat
 api: "POST /logs/query"
 ---
 
-Requires `logs:read`, an eligible customer subscription and access to the connected server's Logs source.
+Requires `logs:read`, an active or trialing customer subscription and access to the connected server's Logs source.
 
 <ParamField body="serverId" type="string">
   cfx.re join code. Required for a global key; optional for a server-bound key. A key bound to another server is refused.
