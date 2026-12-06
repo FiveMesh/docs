@@ -20,7 +20,7 @@ The [FiveM SDK](/sdk/logs) handles batching, retries, identifier enrichment and 
 
 Each account can run up to 10 searches at a time, shared with Explorer and the in-game Viewer. On HTTP `429`, wait for the `Retry-After` interval before retrying. When ingesting, retry with the same batch ID and payload.
 
-Accepted events count toward **Log Events** across the customer's servers. Rejected batches and unchanged retries of an accepted batch do not add usage. Read [usage and allowances](/logs/operations#usage-and-allowances) for observation-period billing.
+Accepted events count toward **Log Events** across the customer's servers. Rejected batches and unchanged retries of an accepted batch do not add usage. Read [usage and allowances](/logs/operations#usage-and-allowances) for allowances and overage billing.
 
 Ingestion acceptance does not mean immediate search visibility. Allow time for events to become searchable.
 
