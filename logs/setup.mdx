@@ -8,7 +8,7 @@ icon: "scroll-text"
 
 FiveMesh Logs collects player, inventory, economy and staff events from a FiveM server into one searchable view.
 
-Each server connects to Logs with the FiveMesh SDK and its Server API Key. The same key supports ingestion and the optional in-game staff viewer.
+Use **Cloud** for dashboard ingestion and search, **Local** for an in-game server buffer, or **Hybrid** for both. Cloud is the default. Local can run without a FiveMesh account. The following steps connect Cloud and provide the credentials needed for Hybrid.
 
 ## Prerequisites
 
@@ -43,12 +43,11 @@ Before you connect a server, confirm:
 
     ```cfg
     set FIVEMESH_API_KEY "fm_server_..."
-    set FIVEMESH_LOGS_AUTOMATIC "true"
 
     ensure fivemesh-sdk
     ```
 
-    Enable automatic logging only if you want the built-in events. Restart or reload the server with your normal deployment process.
+    Configure built-in events in `fivemesh-sdk/config.json` if you want automatic logging. Restart or reload the server with your normal deployment process.
   </Step>
 
   <Step title="Verify ingestion">
@@ -62,32 +61,54 @@ Before you connect a server, confirm:
 
 ## What the SDK records automatically
 
-With `FIVEMESH_LOGS_AUTOMATIC` enabled, the SDK captures events from:
+Enable the integrations you need in `logs.integrations`.
 
-- FiveM server and resource lifecycle
-- Player connections and `baseevents` death and kill notifications
-- `ox_inventory` item and money movement
-- `txAdmin` moderation actions
+- `fivem` records connections, joins and disconnections.
+- `baseevents` records client-reported death and kill notifications.
+- `ox_inventory` records supported inventory actions.
+- `txadmin` records supported administration and lifecycle events.
 
 Resources can also send their own events through the SDK exports. See [SDK Logs exports](/sdk/logs).
 
 ## Automatic logging controls
 
-`FIVEMESH_LOGS_AUTOMATIC` defaults to `false`. You can enable or disable individual integrations independently:
-
-```cfg
-set FIVEMESH_LOGS_AUTOMATIC "true"
-set FIVEMESH_LOGS_BASEEVENTS "false"
-set FIVEMESH_LOGS_OX_INVENTORY "true"
-set FIVEMESH_LOGS_TXADMIN "true"
-set FIVEMESH_LOGS_EXCLUDED_IDENTIFIERS "ip,discord"
+```json
+{
+  "logs": {
+    "mode": "cloud",
+    "integrations": { "fivem": true, "baseevents": false, "ox_inventory": true, "txadmin": true },
+    "excludedIdentifiers": ["ip", "discord"]
+  }
+}
 ```
 
 Death and kill notifications require `baseevents` and are client-reported. The SDK marks them as `client_reported`; treat them as operational context. Successful inventory actions require `ox_inventory` 2.47 or newer; older releases report observed hook attempts.
 
+## Local and Hybrid
+
+For Local, set `logs.mode` to `"local"`. Set `offline` to `true` for keyless operation with no FiveMesh network services. Memory retains up to 25,000 events, 32 MiB of serialized data, or six hours by default, whichever limit is reached first. Memory clears on SDK restart.
+
+For Hybrid, configure Cloud credentials and set `logs.mode` to `"hybrid"`. The local and Cloud destinations admit independently. Recent searches use Local and older pages use Cloud. The cutoff defaults to 60 minutes and stays fixed while paging. Cloud can take time to show accepted events, and the Local store can evict rows before the cutoff. Coverage messages describe observed retention and search limits.
+
+## Optional SQLite persistence
+
+Download the `fivemesh-logs-storage` release with the same version as your SDK for Local or Hybrid. Install on local disk with an FXServer artifact that supports Node.js 22 workers, `node:sqlite`, WAL and FTS5 with the trigram tokenizer.
+
+```cfg
+add_unsafe_worker_permission fivemesh-logs-storage
+add_ace resource.fivemesh-logs fivemesh.logs.query allow
+ensure fivemesh-logs-storage
+ensure fivemesh-sdk
+ensure fivemesh-logs
+```
+
+Omit the Viewer grant and startup line if you only need SDK and storage. Set `logs.persistence.enabled` to `true` in the SDK JSON. The default SQLite limits are 120 minutes, 100,000 rows and a 256 MiB disk target. SQLite can temporarily exceed the disk target through WAL writes. Use the storage archive's README for all `logs.persistence` settings and diagnostic commands.
+
+Keep the storage resource's `data` directory private. The database, WAL and backups can contain plaintext identifiers and event data. Before upgrading, drain and close storage, stop the resources, and copy the full directory. Keep an unchanged backup available for rollback. To roll back, restore the previous resource folders and compatible SDK settings together. Restore a database copy only when recovering the database itself.
+
 ## In-game staff viewer
 
-The optional `fivemesh-logs` resource opens the Explorer inside the game with `/fmlogs`. It requires `fivemesh-sdk` 0.1.5 or newer.
+The optional `fivemesh-logs` resource opens the Explorer inside the game with `/fmlogs`. Local and Hybrid search need SDK 0.2.0 and Viewer 0.3.0 or newer; older SDKs keep Cloud-only search. A source menu switches between Hybrid, Local server and FiveMesh Cloud. The Viewer queries the SDK and uses its configured Cloud credentials for Cloud results.
 
 1. Download the latest [FiveMesh Logs viewer](https://github.com/FiveMesh/fivemesh-logs/releases/latest).
 2. Configure the viewer and restrict access to staff groups. It uses the same Server API Key as the SDK.

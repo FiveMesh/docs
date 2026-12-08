@@ -4,7 +4,7 @@ description: "Send structured server events, enrich player identifiers and query
 icon: "scroll-text"
 ---
 
-[Enable Logs](/logs/setup) for the registered server and configure a Server API Key before using these server exports.
+Local Logs can run without an account. For Cloud or Hybrid, [enable Logs](/logs/setup) for the registered server and configure a Server API Key.
 
 ## Send an event
 
@@ -23,7 +23,7 @@ end
 
 Use `debug`, `info`, `warn`, `error` or `fatal` as shortcuts taking `(message, options)`. The `log` export takes `(level, message, options)`.
 
-A successful call means the event was queued locally, not that it is already searchable. The SDK sends batches of up to 50 events, normally every five seconds. Retryable requests reuse the same batch ID and payload.
+Use `log` for the configured mode. `logLocal` and `logHybrid` explicitly require their corresponding modes. Local admission makes the event available to Memory immediately. SQLite commits and Cloud acceptance happen asynchronously. In Hybrid, inspect `result.destinations` for the Local and Cloud admission results. The SDK sends Cloud batches of up to 50 events, normally every five seconds. Retryable requests reuse the same batch ID and payload.
 
 ## Event options
 
@@ -39,7 +39,7 @@ A successful call means the event was queued locally, not that it is already sea
 | `eventId` | Stable custom event ID; generated when omitted. |
 | `playerIdentifiers`, `targetPlayerIdentifiers` | Additional identifier maps merged with native identifiers. |
 
-Native prefixes are removed: `discord:123` becomes `{ discord = "123" }`. Use `FIVEMESH_LOGS_EXCLUDED_IDENTIFIERS` to omit native identifiers such as `ip` or `discord`.
+Native prefixes are removed. For example, `discord:123` becomes `{ discord = "123" }`. Use `logs.excludedIdentifiers` in `config.json` to omit identifier types collected by the SDK, such as `ip` or `discord`. Filter any identifiers and structured data your resource supplies before calling the SDK.
 
 Client scripts should call a trusted server event that validates the request. Keep credentials and unrestricted Logs queries server-side.
 
@@ -82,13 +82,13 @@ if result.pagination.hasMore then
 end
 ```
 
-Queries default to the latest six hours and at most 100 results. Set `from` and `to` to RFC 3339 times, or use `lookbackMinutes` when `from` is omitted. A query can span at most seven days and is limited by the plan's retention.
+Cloud queries default to six hours. Local queries default to five minutes, bounded by configured retention. Pass `source = "local"` on a Hybrid server when you want a search that uses only the local store. Hybrid sends historical continuations to Cloud and returns immediately available Local rows first. Set `from` and `to` to RFC 3339 times, or use `lookbackMinutes` when `from` is omitted. Pages contain at most 100 results. Cloud queries span at most seven days and are limited by plan retention.
 
 Supported filters include `level`, `eventType`, `resource`, `message`, `playerId` and an exact `identifier = { owner = "player", key = "discord", value = "123" }`. Identifier owner may be `player` or `target`. You can select a named `keyProfile`.
 
 For pagination, preserve the original explicit time bounds and all filters while passing `pagination.nextCursor`. With the default six-hour query, save the resolved range from the first response as in the example above. Start a new search if the cursor expires.
 
-A server-bound key resolves the cfx.re join code automatically. For a global key, set `FIVEMESH_SERVER_ID` or supply `serverId`.
+A server-bound key resolves the cfx.re join code automatically. For a global key, set `serverId` in `config.json`.
 
 ## Related pages
 

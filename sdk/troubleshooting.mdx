@@ -42,10 +42,11 @@ If an export uses `keyProfile = "MUGSHOTS"`, the SDK reads `FIVEMESH_API_KEY_MUG
 
 - Enable Logs for the selected server in the dashboard before sending events.
 - Use a key with `logs:write` for ingestion and `logs:read` for queries.
-- With a global Developer key, set `FIVEMESH_SERVER_ID` to the cfx.re join code.
-- With a server-bound key, omit that ConVar or make sure it matches the key's server.
+- With a global Developer key, set `serverId` in `config.json` to the cfx.re join code.
+- With a server-bound key, omit `serverId` or make sure it matches the key's server.
 - Check the startup identity message or call `whoami`.
-- Automatic logging is opt-in: set `FIVEMESH_LOGS_AUTOMATIC "true"` before starting the SDK.
+- Enable the desired integration keys under `logs.integrations` in `config.json`.
+- If SQLite fails to start, check the FXServer runtime and the storage-only Worker grant. Enable server-only `fm_logs_diagnostics` and run `fm_logs_sdk_diagnostics` to inspect queue losses and persistence state. Protect diagnostics that include server details.
 - Keep query windows within seven days and reuse the returned range and filters when paging with a cursor.
 
 ## Check the path scope
