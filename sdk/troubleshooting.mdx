@@ -47,6 +47,7 @@ If an export uses `keyProfile = "MUGSHOTS"`, the SDK reads `FIVEMESH_API_KEY_MUG
 - Check the startup identity message or call `whoami`.
 - Enable the desired integration keys under `logs.integrations` in `config.json`.
 - If SQLite fails to start, check the FXServer runtime and the storage-only Worker grant. Enable server-only `fm_logs_diagnostics` and run `fm_logs_sdk_diagnostics` to inspect queue losses and persistence state. Protect diagnostics that include server details.
+- A red `ExperimentalWarning: SQLite is an experimental feature` block in the FXServer console while `fivemesh-logs-storage` starts is harmless. It comes from Node.js 22 marking `node:sqlite` as experimental. Storage 0.2.0 hides it, so it only shows on FXServer builds that load SQLite differently. Check that storage reports `ready` in `fm_logs_sdk_diagnostics`.
 - Keep query windows within seven days and reuse the returned range and filters when paging with a cursor.
 
 ## Check the path scope
