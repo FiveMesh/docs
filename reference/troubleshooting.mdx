@@ -187,8 +187,8 @@ If no region is accepting new instances, open a [Discord ticket](https://discord
 1. Confirm the resource owner has an active or trialing subscription and has enabled Logs for the selected server.
 2. Verify the key with [Who am I?](/api-reference/whoami). Ingestion needs `logs:write`; querying needs `logs:read`.
 3. Keep the key in a server-only ConVar before `ensure fivemesh-sdk`. After rotation, update the key and restart the SDK.
-4. With a global Developer API Key, set `FIVEMESH_SERVER_ID` to the cfx.re join code. A Server API Key already supplies the identity.
-5. Enable `FIVEMESH_LOGS_AUTOMATIC` if you expect built-in events; check individual integration switches and dependencies.
+4. With a global Developer API Key, set `serverId` in `config.json` to the cfx.re join code. A Server API Key already supplies the identity.
+5. If you expect built-in events, check `logs.integrations` in the SDK config and start the required resources.
 6. Confirm the Explorer time range and filters. Accepted ingestion can take time to become searchable.
 
 See [SDK troubleshooting](/sdk/troubleshooting) and [Logs operations](/logs/operations).

@@ -42,7 +42,7 @@ Remove unused Cache or external Voice configuration from `server.cfg` before dis
 
 Install the current [FiveM SDK](/sdk/installation) and ensure `fivemesh-sdk` starts before dependent resources. Keep credentials in server-only `set` ConVars.
 
-Server-bound keys supply the Logs server identity. Global Developer keys need `FIVEMESH_SERVER_ID` set to the cfx.re join code, which differs from the FiveMesh registration ID.
+Server-bound keys supply the Logs server identity. Set `serverId` in the SDK's `config.json` to the cfx.re join code for global Developer keys. The legacy `FIVEMESH_SERVER_ID` remains a migration fallback.
 
 Review [Logs setup](/logs/setup) for automatic event capture, optional integrations and the in-game staff viewer. SDK and public API queries are limited to a seven-day span per request; dashboard Explorer follows plan retention.
 

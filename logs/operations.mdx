@@ -26,7 +26,7 @@ Explorer can search within your plan's retention window. SDK and public API quer
 | Growth | 3 million | 30 days |
 | Pro | 10 million | 90 days |
 
-An accepted batch of 500 events counts as 500 Log Events. Rejected batches count as zero. Retrying an accepted batch with the same batch ID and unchanged payload adds no usage. Custom integrations should preserve the batch ID when retrying.
+An accepted batch of 500 events counts as 500 Log Events. Rejected batches count as zero. Only events sent to FiveMesh Cloud count: events the SDK keeps in Local mode, in server memory or in the optional SQLite store never reach FiveMesh and are not counted. In Hybrid mode, every event also goes to Cloud and counts. Retrying an accepted batch with the same batch ID and unchanged payload adds no usage. Custom integrations should preserve the batch ID when retrying.
 
 Open **Billing** to see accepted usage, your allowance and a projection for the end of the billing period. Usage refreshes after acceptance; delivery delays can postpone an update. The period follows your subscription renewal dates, rather than a calendar-month reset.
 

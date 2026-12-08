@@ -1,17 +1,17 @@
 ---
 title: "Installation"
-description: "Install the FiveMesh SDK resource and configure the server ConVars."
+description: "Install the FiveMesh SDK resource and configure Logs and server-side credentials."
 icon: "download"
 ---
 
-Install the SDK as a FiveM resource and configure the Server API Key in `server.cfg`.
+Install the SDK as a FiveM resource. Keep ordinary SDK settings in the resource's `config.json` and API keys in server-only `server.cfg`.
 
 ## Prerequisites
 
 Before you begin, confirm:
 
-- Your server is registered in FiveMesh.
-- You have generated its Server API Key from the Server page.
+- Your server uses a compatible FXServer artifact with the Node.js 22 runtime.
+- For Cloud Logs or CDN, you have a registered FiveMesh server and its Server API Key. Local Logs can run without an account or key.
 - You can edit `server.cfg`.
 - `screenshot-basic` is installed if you plan to use screenshot exports.
 
@@ -28,6 +28,12 @@ Before you begin, confirm:
     Add the folder to your FiveM server resources directory.
 
     Keep the resource folder named `fivemesh-sdk`. Official resources such as `fivemesh-logs` depend on that name.
+  </Step>
+
+  <Step title="Configure the SDK">
+    Copy `config.example.json` to `config.json` in the SDK folder for a new installation. Keep your existing `config.json` when upgrading.
+
+    Cloud is the default Logs mode. To keep Logs on your own server, install the `fivemesh-logs-storage` resource and set `"logs": { "mode": "local" }` in `config.json` (add `"offline": true` for no FiveMesh network requests). See [Logs setup](/logs/setup) for Local, Hybrid and SQLite storage.
   </Step>
 
   <Step title="Configure server.cfg">
@@ -61,29 +67,28 @@ Before you begin, confirm:
 | --- | --- | --- |
 | `FIVEMESH_API_KEY` | none | Server API Key for uploads and Logs, or a Developer API Key for custom permissions. |
 | `FIVEMESH_API_KEY_<PROFILE_NAME>` | none | Optional case-sensitive API key profile used by SDK calls with `keyProfile`. |
-| `FIVEMESH_API_URL` | `https://api.fivemesh.io/v1` | FiveMesh API base URL. |
-| `FIVEMESH_SDK_DEBUG` | `false` | Prints the resolved API base URL when the resource starts. |
 
 Keep the key in server-side configuration. Do not include it in client Lua or NUI code. It is shown only once; rotate it from the Server page if you lose it.
 
 ## Logs configuration
 
-| ConVar | Default | Description |
+| JSON setting | Default | Description |
 | --- | --- | --- |
-| `FIVEMESH_SERVER_ID` | none | cfx.re join code for Logs when using a global Developer key. Server-bound keys resolve it automatically. |
-| `FIVEMESH_LOGS_API_KEY` | General API key | Optional dedicated Logs ingestion key with `logs:write`. |
-| `FIVEMESH_LOGS_QUERY_API_KEY` | Logs or general API key | Optional dedicated key with `logs:read` for `queryLogs`. |
-| `FIVEMESH_LOGS_API_URL` | `https://logs.fivemesh.io` | Logs ingestion base URL. |
-| `FIVEMESH_LOGS_ENVIRONMENT` | `production` | Environment label attached to generated events. |
-| `FIVEMESH_LOGS_AUTOMATIC` | `false` | Enables automatic server, baseevents, inventory and txAdmin logging. |
-| `FIVEMESH_LOGS_BASEEVENTS` | Automatic setting | Overrides death and kill logging. |
-| `FIVEMESH_LOGS_OX_INVENTORY` | Automatic setting | Overrides inventory logging. |
-| `FIVEMESH_LOGS_TXADMIN` | Automatic setting | Overrides txAdmin logging. |
-| `FIVEMESH_LOGS_BATCH_SIZE` | `50` | Events per SDK batch; 1 to 50. |
-| `FIVEMESH_LOGS_FLUSH_INTERVAL` | `5000` | Flush interval in milliseconds; 1000 to 60000. |
-| `FIVEMESH_LOGS_EXCLUDED_IDENTIFIERS` | none | Comma-separated native identifier keys to omit. |
+| `serverId` | key's server | cfx.re join code when using a global Developer key. |
+| `logs.mode` | `cloud` | `cloud`, `local`, `hybrid` or `disabled`. |
+| `logs.environment` | `production` | Event environment label. |
+| `logs.batchSize` | `50` | Cloud batches of 1–50 events. |
+| `logs.flushIntervalMs` | `5000` | Cloud flush interval in milliseconds. |
+| `logs.excludedIdentifiers` | `[]` | Identifier types to omit, for example `["ip"]`. |
+| `logs.integrations` | off on a new install | Enable `fivem`, `baseevents`, `txadmin` and `ox_inventory` individually. |
 
-Set these before `ensure fivemesh-sdk`. `ENABLE_AUTOMATIC_LOGGING` remains a compatibility alias for automatic logging.
+Keep optional `FIVEMESH_LOGS_API_KEY` and `FIVEMESH_LOGS_QUERY_API_KEY` in `server.cfg`. They override the shared key for Logs writes and reads.
+
+### Upgrade from SDK 0.1.6
+
+Back up the resource folders and private startup configuration. Install SDK 0.2.0 and, if you use the in-game viewer, Viewer 0.2.1, keeping the names `fivemesh-sdk` and `fivemesh-logs`. The shipped `config.example.json` is a complete configuration: it keeps Cloud mode and lists all four Logs integrations, turned off. Turn on the ones you want under `logs.integrations`. A key set in `config.json` wins over its legacy convar, and the `logs.integrations` object replaces every automatic logging switch. Before copying the example, move the values of your `FIVEMESH_LOGS_*` convars into it, or those settings stop applying. Credential convars stay in `server.cfg`.
+
+Remove `logs.integrations.esx` from any prerelease config. Unknown keys and invalid values stop startup with the rejected JSON path. Preserve credentials and the entire SQLite data directory, including any WAL and SHM files. Remove `logs.persistence.enabled` if a prerelease config has it: storage is now always on in Local and Hybrid. See [SQLite and rollback](/logs/setup#sqlite-storage).
 
 ## API key profiles
 
