@@ -86,7 +86,7 @@ Keep optional `FIVEMESH_LOGS_API_KEY` and `FIVEMESH_LOGS_QUERY_API_KEY` in `serv
 
 ### Upgrade from SDK 0.1.6
 
-Back up the resource folders and private startup configuration. Install SDK 0.2.0 and, if you use the in-game viewer, Viewer 0.3.0, keeping the names `fivemesh-sdk` and `fivemesh-logs`. The basic example preserves Cloud mode and legacy convar fallbacks. Migrate one setting at a time. JSON wins when its corresponding key is set, and the complete `logs.integrations` object overrides the legacy automatic logging switches.
+Back up the resource folders and private startup configuration. Install SDK 0.2.0 and, if you use the in-game viewer, Viewer 0.2.1, keeping the names `fivemesh-sdk` and `fivemesh-logs`. The basic example preserves Cloud mode and legacy convar fallbacks. Migrate one setting at a time. JSON wins when its corresponding key is set, and the complete `logs.integrations` object overrides the legacy automatic logging switches.
 
 Remove `logs.integrations.esx` from any prerelease config. Unknown keys and invalid values stop startup with the rejected JSON path. Preserve credentials and the entire SQLite data directory, including any WAL and SHM files. See [SQLite and rollback](/logs/setup#optional-sqlite-persistence).
 

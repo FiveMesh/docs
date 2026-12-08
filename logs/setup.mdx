@@ -102,13 +102,22 @@ ensure fivemesh-sdk
 ensure fivemesh-logs
 ```
 
-Omit the Viewer grant and startup line if you only need SDK and storage. Set `logs.persistence.enabled` to `true` in the SDK JSON. The default SQLite limits are 120 minutes, 100,000 rows and a 256 MiB disk target. SQLite can temporarily exceed the disk target through WAL writes. Use the storage archive's README for all `logs.persistence` settings and diagnostic commands.
+Omit the Viewer grant and startup line if you only need SDK and storage. Set `logs.persistence.enabled` to `true` in the SDK JSON. The default SQLite limits are 100,000 rows and a 256 MiB disk target.
+
+How long SQLite keeps events depends on the Logs mode:
+
+| Mode | Default retention | Why |
+| --- | --- | --- |
+| `local` | 24 hours | SQLite is the server's only history. |
+| `hybrid` | 1 hour (`logs.hybridRecentMinutes`) | SQLite answers recent searches instantly and Cloud serves older history. |
+
+Set `logs.persistence.retentionMinutes` to change it, up to 10,080 (7 days). The storage resource handles weeks of events, but long retention on a busy server, such as one with hundreds of players, uses more disk, memory and CPU. Raise it gradually and check `fm_logs_sdk_diagnostics` in the server console. SQLite can temporarily exceed the disk target through WAL writes. Use the storage archive's README for all `logs.persistence` settings and diagnostic commands.
 
 Keep the storage resource's `data` directory private. The database, WAL and backups can contain plaintext identifiers and event data. Before upgrading, drain and close storage, stop the resources, and copy the full directory. Keep an unchanged backup available for rollback. To roll back, restore the previous resource folders and compatible SDK settings together. Restore a database copy only when recovering the database itself.
 
 ## In-game staff viewer
 
-The optional `fivemesh-logs` resource opens the Explorer inside the game with `/fmlogs`. Local and Hybrid search need SDK 0.2.0 and Viewer 0.3.0 or newer; older SDKs keep Cloud-only search. A source menu switches between Hybrid, Local server and FiveMesh Cloud. The Viewer queries the SDK and uses its configured Cloud credentials for Cloud results.
+The optional `fivemesh-logs` resource opens the Explorer inside the game with `/fmlogs`. Local and Hybrid search need SDK 0.2.0 and Viewer 0.2.1 or newer; older SDKs keep Cloud-only search. A source menu switches between Hybrid, Local server and FiveMesh Cloud. The Viewer queries the SDK and uses its configured Cloud credentials for Cloud results.
 
 1. Download the latest [FiveMesh Logs viewer](https://github.com/FiveMesh/fivemesh-logs/releases/latest).
 2. Configure the viewer and restrict access to staff groups. It uses the same Server API Key as the SDK.
