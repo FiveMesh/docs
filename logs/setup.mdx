@@ -86,13 +86,15 @@ Death and kill notifications require `baseevents` and are client-reported. The S
 
 ## Local and Hybrid
 
-For Local, set `logs.mode` to `"local"`. Set `offline` to `true` for keyless operation with no FiveMesh network services. Memory retains up to 25,000 events, 32 MiB of serialized data, or six hours by default, whichever limit is reached first. Memory clears on SDK restart.
+Local and Hybrid both require the `fivemesh-logs-storage` resource, which keeps the history in SQLite on the server's disk. See [SQLite storage](#sqlite-storage) below.
+
+For Local, set `logs.mode` to `"local"`. Set `offline` to `true` for keyless operation with no FiveMesh network services. The SDK also keeps the newest events in a short memory buffer (one hour by default) so they are searchable instantly and survive a storage restart. If storage is missing or down, the SDK warns in the server console and the Viewer shows an error until it is back.
 
 For Hybrid, configure Cloud credentials and set `logs.mode` to `"hybrid"`. The local and Cloud destinations admit independently. Recent searches use Local and older pages use Cloud. The cutoff defaults to 60 minutes and stays fixed while paging. Cloud can take time to show accepted events, and the Local store can evict rows before the cutoff. Coverage messages describe observed retention and search limits.
 
-## Optional SQLite persistence
+## SQLite storage
 
-Download the `fivemesh-logs-storage` release with the same version as your SDK for Local or Hybrid. Install on local disk with an FXServer artifact that supports Node.js 22 workers, `node:sqlite`, WAL and FTS5 with the trigram tokenizer.
+Download the `fivemesh-logs-storage` release with the same version as your SDK. Local and Hybrid need it. Install on local disk with an FXServer artifact that supports Node.js 22 workers, `node:sqlite`, WAL and FTS5 with the trigram tokenizer.
 
 ```cfg
 add_unsafe_worker_permission fivemesh-logs-storage
@@ -102,7 +104,7 @@ ensure fivemesh-sdk
 ensure fivemesh-logs
 ```
 
-Omit the Viewer grant and startup line if you only need SDK and storage. Set `logs.persistence.enabled` to `true` in the SDK JSON. The default SQLite limits are 100,000 rows and a 256 MiB disk target.
+Omit the Viewer grant and startup line if you only need SDK and storage. Start storage before the SDK. There is no setting to turn it on: the SDK always uses it in Local and Hybrid. The default SQLite limits are 100,000 rows and a 256 MiB disk target.
 
 How long SQLite keeps events depends on the Logs mode:
 

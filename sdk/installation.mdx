@@ -33,7 +33,7 @@ Before you begin, confirm:
   <Step title="Configure the SDK">
     Copy `config.example.json` to `config.json` in the SDK folder for a new installation. Keep your existing `config.json` when upgrading.
 
-    Cloud is the default Logs mode. To use only local Memory, set `"offline": true` and `"logs": { "mode": "local" }` in `config.json`. See [Logs setup](/logs/setup) for Hybrid and optional SQLite.
+    Cloud is the default Logs mode. To keep Logs on your own server, install the `fivemesh-logs-storage` resource and set `"logs": { "mode": "local" }` in `config.json` (add `"offline": true` for no FiveMesh network requests). See [Logs setup](/logs/setup) for Local, Hybrid and SQLite storage.
   </Step>
 
   <Step title="Configure server.cfg">
@@ -88,7 +88,7 @@ Keep optional `FIVEMESH_LOGS_API_KEY` and `FIVEMESH_LOGS_QUERY_API_KEY` in `serv
 
 Back up the resource folders and private startup configuration. Install SDK 0.2.0 and, if you use the in-game viewer, Viewer 0.2.1, keeping the names `fivemesh-sdk` and `fivemesh-logs`. The shipped `config.example.json` is a complete configuration: it keeps Cloud mode and turns on all four Logs integrations. A key set in `config.json` wins over its legacy convar, and the `logs.integrations` object replaces every automatic logging switch. Before copying the example, move the values of your `FIVEMESH_LOGS_*` convars into it, or those settings stop applying. Credential convars stay in `server.cfg`.
 
-Remove `logs.integrations.esx` from any prerelease config. Unknown keys and invalid values stop startup with the rejected JSON path. Preserve credentials and the entire SQLite data directory, including any WAL and SHM files. See [SQLite and rollback](/logs/setup#optional-sqlite-persistence).
+Remove `logs.integrations.esx` from any prerelease config. Unknown keys and invalid values stop startup with the rejected JSON path. Preserve credentials and the entire SQLite data directory, including any WAL and SHM files. Remove `logs.persistence.enabled` if a prerelease config has it: storage is now always on in Local and Hybrid. See [SQLite and rollback](/logs/setup#sqlite-storage).
 
 ## API key profiles
 
