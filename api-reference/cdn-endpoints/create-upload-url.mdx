@@ -15,7 +15,7 @@ Requires `cdn:write`.
 </Info>
 
 <ParamField query="expiresIn" type="number">
-  Optional lifetime in seconds. The API clamps it to the configured maximum.
+  Optional lifetime in seconds. Defaults to `3600` (1 hour). Values above `86400` (24 hours) are reduced to `86400`. After this time, the URL returns `401 TOKEN_EXPIRED`.
 </ParamField>
 
 <ParamField query="path" type="string">
@@ -23,15 +23,15 @@ Requires `cdn:write`.
 </ParamField>
 
 <ParamField query="maxFiles" type="number">
-  Optional maximum number of files accepted by the URL. Defaults to `1`.
+  Optional number of files the URL accepts in total. Defaults to `1`, which makes the URL single-use. Values above `50` are reduced to `50`.
 </ParamField>
 
 <ParamField query="maxFileSize" type="number">
-  Optional maximum size per file, in bytes.
+  Optional maximum size per file, in bytes. Defaults to `104857600` (100 MB), which is also the maximum. A larger file is rejected with `413 FILE_TOO_LARGE` and is not stored.
 </ParamField>
 
 <ParamField query="allowedMimeTypes" type="string">
-  Optional comma-separated allow-list, such as `image/png,image/jpeg`.
+  Optional allow-list, comma-separated or repeated, such as `image/png,image/jpeg` or `image/*`. Up to 50 entries. If the API key already has a MIME restriction, the URL only allows types permitted by both. A file with another content type is rejected with `415 CONTENT_TYPE_NOT_ALLOWED`.
 </ParamField>
 
 <ParamField query="allowCustomMetadata" type="boolean">
@@ -59,8 +59,25 @@ curl "https://api.fivemesh.io/v1/presigned-url?path=screenshots&maxFiles=1&allow
   "allowedMimeTypes": ["image/png", "image/jpeg"],
   "allowCustomMetadata": false,
   "path": "screenshots",
+  "publicUrlPrefix": "https://cdn.fivemesh.io/acme/",
+  "randomizeName": false,
   "requestId": "req_..."
 }
 ```
 
 The response uses `Cache-Control: no-store` because the upload URL is a credential.
+
+## Size limits and single use
+
+Limits are enforced by FiveMesh when the file is uploaded, not by the client that holds the URL.
+
+| Rule | Behavior |
+| --- | --- |
+| File size | Each file must be at most `maxFileSize` bytes. Larger files return `413 FILE_TOO_LARGE`. |
+| File count | The URL accepts `maxFiles` successful uploads in total. With the default of `1`, the URL is single-use. |
+| After the last upload | The URL is invalidated as soon as its last allowed file is stored. Reusing it returns `401 TOKEN_INVALID`. |
+| Concurrent uploads | Uploads in progress count against `maxFiles`. A request that would exceed it returns `400 TOO_MANY_FILES`. |
+| Failed uploads | A file that is rejected or fails to store does not use up the URL. The client can retry until the URL expires. |
+| Expiry | After `expiresIn` seconds, the URL returns `401 TOKEN_EXPIRED`, even if files remain. |
+
+For media from players, set a size cap per media type and keep the lifetime short. For example, `maxFileSize=256000&expiresIn=120` for a photo URL.

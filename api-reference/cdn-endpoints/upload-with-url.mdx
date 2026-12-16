@@ -37,3 +37,15 @@ curl -X POST "https://api.fivemesh.io/v1/presigned-url/UPLOAD_TOKEN" \
 If the upload URL was created with `path=screenshots`, this request stores `a.png` under `screenshots/a.png`.
 
 For a single file, the response contains `object`. For multiple files, the response contains `results`.
+
+## Errors
+
+| Status | Code | Cause |
+| --- | --- | --- |
+| `413` | `FILE_TOO_LARGE` | A file is larger than the URL's `maxFileSize`. |
+| `415` | `CONTENT_TYPE_NOT_ALLOWED` | The file's content type is not in the URL's `allowedMimeTypes`. |
+| `400` | `TOO_MANY_FILES` | The request would exceed the files the URL still accepts. |
+| `401` | `TOKEN_INVALID` | The URL does not exist or was already used up. |
+| `401` | `TOKEN_EXPIRED` | The URL is past its `expiresIn` lifetime. |
+
+A rejected file does not use up the URL, so the client can retry with a valid file before the URL expires. Limits are set when the URL is created with `GET /presigned-url`.

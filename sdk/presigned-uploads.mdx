@@ -54,10 +54,10 @@ print(result.object.publicUrl)
 | Option | Description |
 | --- | --- |
 | `path` | Default upload folder inside the key's allowed paths. Path restrictions continue to apply. |
-| `maxFiles` | Maximum files accepted by the URL. |
-| `expiresIn` | URL lifetime in seconds. |
-| `maxFileSize` | Maximum bytes accepted per file. |
-| `allowedMimeTypes` | MIME allow-list such as `image/png` or `image/jpeg`. |
+| `maxFiles` | Total files the URL accepts. Defaults to `1`, so the URL is single-use and is invalidated after one successful upload. Maximum `50`. |
+| `expiresIn` | URL lifetime in seconds. Defaults to `3600`, maximum `86400`. |
+| `maxFileSize` | Maximum bytes per file, enforced by FiveMesh (`413 FILE_TOO_LARGE`). Defaults to and is capped at `104857600` (100 MB). |
+| `allowedMimeTypes` | MIME allow-list such as `image/png`, `image/jpeg` or `image/*` (`415 CONTENT_TYPE_NOT_ALLOWED`). |
 | `allowCustomMetadata` | Allows upload requests to include metadata. |
 
 ## Related pages
