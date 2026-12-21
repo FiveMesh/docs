@@ -49,6 +49,27 @@ end
 print(result.object.publicUrl)
 ```
 
+Pass `filename` when you upload. Without it, the SDK names the file `file`, so a second upload to the same folder is rejected.
+
+## Upload to an existing filename
+
+An upload URL cannot replace an existing file by default. The upload fails with the error code `CONFLICT`. Choose the behavior when you create the URL:
+
+```lua
+-- Store every upload under a new random name
+exports["fivemesh-sdk"]:createPresignedUrl({
+    path = "screenshots",
+    randomizeName = true
+})
+
+-- Update the same file in place
+exports["fivemesh-sdk"]:createPresignedUrl({
+    path = "avatars",
+    filename = "player-42.png",
+    allowOverwrite = true
+})
+```
+
 ## Options
 
 | Option | Description |
@@ -60,6 +81,8 @@ print(result.object.publicUrl)
 | `maxFileSize` | Maximum bytes per file, enforced by FiveMesh (`413 FILE_TOO_LARGE`). Defaults to and is capped at `104857600` (100 MB). |
 | `allowedMimeTypes` | MIME allow-list such as `image/png`, `image/jpeg` or `image/*`. FiveMesh checks the file's bytes and rejects mismatches with `415 CONTENT_TYPE_NOT_ALLOWED`. |
 | `allowCustomMetadata` | Allows upload requests to include metadata. |
+| `randomizeName` | Stores each file under a random name and keeps its extension. Cannot be combined with `filename`. |
+| `allowOverwrite` | Allows uploads through the URL to replace an existing file. Defaults to `false`, which returns `409 CONFLICT`. |
 
 ## Related pages
 

@@ -71,6 +71,19 @@ Developer API Keys can be limited to CDN path prefixes such as `/phone`, `/table
 }
 ```
 
+## How files open in a browser
+
+Files uploaded through the API keep their content type. Some types are downloaded instead of displayed when someone opens the file's URL directly or loads it in an iframe.
+
+| File type | Opened directly |
+| --- | --- |
+| Images such as PNG, JPEG, GIF, WebP and AVIF, audio, video, fonts, plain text, CSS, CSV, JSON and PDF | Displayed |
+| HTML, SVG, XML, JavaScript, and files with a missing or unknown content type | Downloaded |
+
+Files that download still work when a page loads them as a resource. For example, an SVG in an `<img>` tag displays normally.
+
+Do not use the CDN to host HTML pages, including pages loaded in a FiveM DUI. Files uploaded before 21 December 2026 keep their previous behavior until you upload them again.
+
 ## Idempotency
 
 Upload and delete routes accept `Idempotency-Key`.
@@ -108,7 +121,7 @@ Common CDN error codes:
 | `TOKEN_INVALID` | The upload URL token is invalid. |
 | `TOKEN_EXPIRED` | The upload URL token expired or reached its file limit. |
 | `RATE_LIMITED` | Retry after the `Retry-After` header. |
-| `CONFLICT` | An idempotency key was reused with different request content. |
+| `CONFLICT` | An idempotency key was reused with different request content, or an upload URL tried to replace an existing file. |
 
 ## Related pages
 
