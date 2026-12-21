@@ -46,6 +46,10 @@ Requires `cdn:write`.
   Optional flag to generate a random stored filename while keeping the extension. Cannot be combined with `filename`.
 </ParamField>
 
+<ParamField query="allowOverwrite" type="boolean" default="false">
+  Optional flag that lets uploads through this URL replace an existing file. By default, uploading to a name that already exists returns `409 CONFLICT`. See [Existing files](#existing-files).
+</ParamField>
+
 ```bash
 curl "https://api.fivemesh.io/v1/presigned-url?path=screenshots&maxFiles=1&allowedMimeTypes=image/png,image/jpeg" \
   -H "Authorization: Bearer $FIVEMESH_API_KEY"
@@ -62,6 +66,7 @@ curl "https://api.fivemesh.io/v1/presigned-url?path=screenshots&maxFiles=1&allow
   "maxFileSize": 104857600,
   "allowedMimeTypes": ["image/png", "image/jpeg"],
   "allowCustomMetadata": false,
+  "allowOverwrite": false,
   "path": "screenshots",
   "publicUrlPrefix": "https://cdn.fivemesh.io/acme/",
   "randomizeName": false,
@@ -105,6 +110,24 @@ The upload ignores the uploaded file's own name. If the upload request sends a `
 | `filename` with `maxFiles` other than `1` | `400` | `VALIDATION_ERROR` |
 | `filename` empty, containing `/` or `..`, or starting with `.` | `400` | `INVALID_PATH` |
 | Object outside the API key's allowed paths | `403` | `PATH_NOT_ALLOWED` |
+
+## Existing files
+
+An upload URL cannot replace a file that already exists. The upload returns `409 CONFLICT`, the stored file is unchanged, and the URL stays usable. This also applies to URLs created with `filename`.
+
+Choose the option that fits your integration when you create the URL:
+
+| Goal | Option |
+| --- | --- |
+| Store every upload as a new file, such as screenshots or phone photos | `randomizeName=true` |
+| Update the same file in place, such as one avatar per player | `allowOverwrite=true` |
+| Never replace a file | No option needed |
+
+Only the request that creates the URL can allow overwriting. The upload request cannot turn it on.
+
+After you replace a file, [purge it](/api-reference/cdn-endpoints/purge-objects) if the CDN still serves the previous version.
+
+Uploads that use an API key, such as [`POST /objects`](/api-reference/cdn-endpoints/upload-object), still replace existing files.
 
 ## Size limits and single use
 
