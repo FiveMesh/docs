@@ -2,7 +2,7 @@
 title: "Regional Connectivity & Availability"
 sidebarTitle: "Regional connectivity"
 description: "Understand regional risks for FiveMesh services, test access from your players' networks, and troubleshoot CDN, Cache, Voice, Logs, dashboard and API connectivity."
-keywords: ["regional availability", "ISP throttling", "FiveM resource downloads", "PMA-Voice connectivity", "China", "Russia", "Iran", "Turkmenistan", "Myanmar"]
+keywords: ["regional availability", "ISP throttling", "FiveM resource downloads", "PMA-Voice connectivity", "China", "Russia", "Iran", "Turkmenistan", "Myanmar", "Spain", "LaLiga"]
 icon: "globe"
 ---
 
@@ -43,6 +43,14 @@ Independent reporting documents restrictions on access to foreign websites and s
 Monitoring groups have documented localized internet shutdowns and service blocking. Connectivity can differ across regions and providers. [Freedom House's 2026 report](https://freedomhouse.org/country/myanmar/freedom-net/2026) · [Access Now's 2025 shutdown report](https://www.accessnow.org/internet-shutdowns-2025/)
 
 [App and API](#app-and-api), [CDN](#cdn), [Cache](#cache), [Voice](#voice) and [Logs](#logs) may become intermittently unreachable. Players may see interrupted downloads or voice dropouts, and servers may have gaps in event delivery. Record the affected provider, area and time, then repeat the same test from a second available network to determine the scope.
+
+### Spain
+
+Some Spanish internet providers block IP addresses during LaLiga football broadcasts to stop illegal streams. Cloudflare addresses are among those blocked. Many unrelated websites and services share these addresses, so they become unreachable at the same time. [OONI measurements](https://ooni.org/post/2026-laliga-collateral)
+
+[CDN](#cdn) and [Cache](#cache) may be affected because they are delivered through Cloudflare. During a match, players in Spain may see resource downloads time out when joining, or images and other media fail to load. Access can differ between providers and from one match to the next.
+
+If players in Spain report failures, compare the time with the match schedule and repeat the same download from a network outside Spain. A test between matches may succeed even if the provider blocks access during them. If only Cache is failing and your origin is reachable from Spain, you can [temporarily return to origin downloads](#temporarily-return-to-origin-downloads).
 
 ## Service-specific impact
 
